@@ -7,19 +7,103 @@
   <title>Keyethewizard Links</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101114; color: #f5f5f5; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem; box-sizing: border-box; }
-    main { max-width: 38rem; text-align: center; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
+    main { width: min(100%, 38rem); text-align: center; }
     h1 { font-size: clamp(2.5rem, 8vw, 4rem); margin: 0 0 .75rem; }
     p { color: #b7b7c0; line-height: 1.6; }
-    a { display: inline-block; margin-top: 1rem; padding: .8rem 1.2rem; border-radius: .75rem; background: #a78bfa; color: #171322; font-weight: 700; text-decoration: none; }
-    a:hover, a:focus-visible { background: #c4b5fd; }
+    .actions { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    a, button { display: inline-block; padding: .8rem 1.2rem; border: 0; border-radius: .75rem; background: #a78bfa; color: #171322; font: 700 1rem system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    a:hover, button:hover, a:focus-visible, button:focus-visible { background: #c4b5fd; }
+    .secondary { background: #24242c; color: #f5f5f5; border: 1px solid #454550; }
+    .secondary:hover, .secondary:focus-visible { background: #303039; }
+    dialog { width: min(calc(100% - 2rem), 26rem); border: 1px solid #454550; border-radius: 1rem; background: #1b1b22; color: #f5f5f5; padding: 0; }
+    dialog::backdrop { background: rgb(0 0 0 / 72%); }
+    .dialog-inner { padding: 1.5rem; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .dialog-header h2 { margin: 0; }
+    .close { width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid #454550; border-radius: 50%; background: transparent; color: #f5f5f5; }
+    form { display: grid; gap: .75rem; text-align: left; }
+    label { display: block; margin-bottom: .35rem; font-weight: 700; }
+    input { width: 100%; border: 1px solid #454550; border-radius: .65rem; background: #101114; color: #f5f5f5; font: inherit; padding: .8rem 1rem; }
+    form button { width: 100%; margin-top: .25rem; }
+    .notice { margin: 1rem 0 0; color: #d7d1e8; font-size: .9rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>Keyethewizard Links</h1>
     <p>A home for your links and community.</p>
-    <a href="users.html">Browse users</a>
+    <div class="actions">
+      <button type="button" data-auth="login">Log in</button>
+      <button type="button" data-auth="signup">Sign up</button>
+      <a class="secondary" href="users.html">Browse users</a>
+    </div>
   </main>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="auth-title">Log in</h2>
+        <button class="close" id="close-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="auth-form">
+        <div id="name-field" hidden>
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="80">
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        </div>
+        <button id="auth-submit" type="submit">Log in</button>
+      </form>
+      <p class="notice" id="auth-notice" role="status">Authentication is not connected yet. This static site needs a secure auth service to create accounts and sign users in.</p>
+    </div>
+  </dialog>
+
+  <script>
+    const dialog = document.querySelector('#auth-dialog');
+    const form = document.querySelector('#auth-form');
+    const title = document.querySelector('#auth-title');
+    const nameField = document.querySelector('#name-field');
+    const nameInput = document.querySelector('#name');
+    const emailInput = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const submit = document.querySelector('#auth-submit');
+    let mode = 'login';
+
+    function openAuth(nextMode) {
+      mode = nextMode;
+      const signup = mode === 'signup';
+      title.textContent = signup ? 'Create account' : 'Log in';
+      submit.textContent = signup ? 'Sign up' : 'Log in';
+      nameField.hidden = !signup;
+      nameInput.required = signup;
+      passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+      form.reset();
+      dialog.showModal();
+      (signup ? nameInput : emailInput).focus();
+    }
+
+    document.querySelectorAll('[data-auth]').forEach(button => {
+      button.addEventListener('click', () => openAuth(button.dataset.auth));
+    });
+    document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      // Do not store or transmit credentials until a secure authentication backend is configured.
+      document.querySelector('#auth-notice').textContent = mode === 'signup'
+        ? 'Sign up is not available yet: connect a secure authentication service first.'
+        : 'Log in is not available yet: connect a secure authentication service first.';
+    });
+  </script>
 </body>
 </html>
