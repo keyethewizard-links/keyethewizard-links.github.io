@@ -27,7 +27,6 @@
     label { display: block; margin-bottom: .35rem; font-weight: 700; }
     input { width: 100%; border: 1px solid #454550; border-radius: .65rem; background: #101114; color: #f5f5f5; font: inherit; padding: .8rem 1rem; }
     form button { width: 100%; margin-top: .25rem; }
-    .notice { margin: 1rem 0 0; color: #d7d1e8; font-size: .9rem; }
   </style>
 </head>
 <body>
@@ -62,7 +61,6 @@
         </div>
         <button id="auth-submit" type="submit">Log in</button>
       </form>
-      <p class="notice" id="auth-notice" role="status">Authentication is not connected yet. This static site needs a secure auth service to create accounts and sign users in.</p>
     </div>
   </dialog>
 
@@ -100,9 +98,6 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       // Do not store or transmit credentials until a secure authentication backend is configured.
-      document.querySelector('#auth-notice').textContent = mode === 'signup'
-        ? 'Sign up is not available yet: connect a secure authentication service first.'
-        : 'Log in is not available yet: connect a secure authentication service first.';
     });
   </script>
 </body>

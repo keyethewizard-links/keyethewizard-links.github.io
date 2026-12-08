@@ -15,16 +15,12 @@
     main { padding: 2rem 0 4rem; }
     h1 { margin: 0 0 .5rem; font-size: 2.5rem; }
     .muted { color: #b7b7c0; line-height: 1.6; }
-    form { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.5rem 0 2rem; }
-    input, button { font: inherit; border-radius: .65rem; padding: .8rem 1rem; }
-    input { flex: 1 1 14rem; min-width: 0; color: #f5f5f5; background: #1b1b22; border: 1px solid #454550; }
-    button { border: 0; background: #a78bfa; color: #171322; font-weight: 700; cursor: pointer; }
-    button:hover, button:focus-visible { background: #c4b5fd; }
-    .user-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    .user-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .75rem; }
     .user { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; background: #1b1b22; border: 1px solid #303039; border-radius: .75rem; }
     .user-name { font-weight: 650; overflow-wrap: anywhere; }
     .user-id { display: block; color: #b7b7c0; font: .8rem ui-monospace, monospace; overflow-wrap: anywhere; margin-top: .3rem; }
-    .delete { background: transparent; color: #fca5a5; border: 1px solid #594047; padding: .55rem .75rem; flex-shrink: 0; }
+    button { font: inherit; border-radius: .65rem; padding: .55rem .75rem; border: 1px solid #594047; background: transparent; color: #fca5a5; flex-shrink: 0; cursor: pointer; }
+    button:hover, button:focus-visible { background: #303039; }
     .empty { color: #b7b7c0; padding: 1.5rem; text-align: center; border: 1px dashed #454550; border-radius: .75rem; }
     .storage-note { font-size: .9rem; margin-top: 2rem; }
   </style>
@@ -33,19 +29,12 @@
   <header><a href="index.html">← Ktw Links</a></header>
   <main>
     <h1>Users</h1>
-    <p class="muted">Add a user to create a unique ID for them. User IDs stay the same when you reload this page in this browser.</p>
-    <form id="user-form">
-      <label for="user-name" class="visually-hidden">User name</label>
-      <input id="user-name" name="name" type="text" placeholder="Enter a user name" maxlength="80" required>
-      <button type="submit">Add user</button>
-    </form>
+    <p class="muted">Browse users saved in this browser.</p>
     <ul class="user-list" id="user-list" aria-live="polite"></ul>
     <p class="muted storage-note">These users are saved in this browser only. This static site does not sync users between visitors or devices.</p>
   </main>
   <script>
     const storageKey = 'ktw-links-users-v1';
-    const form = document.querySelector('#user-form');
-    const nameInput = document.querySelector('#user-name');
     const list = document.querySelector('#user-list');
 
     function readUsers() {
@@ -68,7 +57,7 @@
       if (users.length === 0) {
         const empty = document.createElement('li');
         empty.className = 'empty';
-        empty.textContent = 'No users yet. Add one above to create the first user ID.';
+        empty.textContent = 'No users yet.';
         list.append(empty);
         return;
       }
@@ -86,7 +75,6 @@
         details.append(name, id);
 
         const remove = document.createElement('button');
-        remove.className = 'delete';
         remove.type = 'button';
         remove.textContent = 'Remove';
         remove.setAttribute('aria-label', `Remove ${user.name}`);
@@ -99,18 +87,6 @@
         list.append(item);
       }
     }
-
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const name = nameInput.value.trim();
-      if (!name) return;
-      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-      users.unshift({ id, name });
-      saveUsers();
-      renderUsers();
-      form.reset();
-      nameInput.focus();
-    });
 
     renderUsers();
   </script>
